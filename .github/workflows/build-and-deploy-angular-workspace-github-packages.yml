@@ -21,6 +21,10 @@ on:
       project2:
         required: true
         type: string
+      project3:
+        required: false
+        type: string
+        default: ''
     secrets:
       aws_access_key_id:
         required: true
@@ -98,6 +102,21 @@ jobs:
         run:
           aws s3 sync --delete ${{ env.COMPILED_ROOT }} s3://${{ env.S3_BUCKET
           }}/${{ inputs.project2 }}
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: 'us-east-1'
+
+      - name: Determine root of compiled code - Angular Apps (project3)
+        if: ${{ inputs.project3 != '' }}
+        run:
+          echo COMPILED_ROOT=dist/${{ inputs.project3 }}/browser >> $GITHUB_ENV
+
+      - name: Synchronize compiled code to S3 - Angular apps (project3)
+        if: ${{ inputs.project3 != '' }}
+        run:
+          aws s3 sync --delete ${{ env.COMPILED_ROOT }} s3://${{ env.S3_BUCKET
+          }}/${{ inputs.project3 }}
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
