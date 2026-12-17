@@ -88,6 +88,9 @@ jobs:
         run: yarn install --frozen-lockfile
 
       - name: build
+        # Seems to be required for larger APIs on ARM
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
         run: yarn ci:${{ inputs.webtier }}
 
       # This captures full node_modules + store before any pruning/deploying occurs!
